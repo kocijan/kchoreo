@@ -1,0 +1,9 @@
+# Cloudflare Pages canonical alias redirects for KChoreo
+/likey /twice/likey/ 301
+/likey/ /twice/likey/ 301
+/fancy /twice/fancy/ 301
+/fancy/ /twice/fancy/ 301
+/icsm /twice/i-cant-stop-me/ 301
+/icsm/ /twice/i-cant-stop-me/ 301
+/twice/i_cant_stop_me /twice/i-cant-stop-me/ 301
+/twice/i_cant_stop_me/ /twice/i-cant-stop-me/ 301
