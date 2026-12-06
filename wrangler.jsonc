@@ -1,0 +1,10 @@
+{
+  // Cloudflare Workers Static Assets configuration for KChoreo (kchoreo.com)
+  "name": "kchoreo",
+  "compatibility_date": "2025-11-01",
+  "assets": {
+    "directory": ".",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

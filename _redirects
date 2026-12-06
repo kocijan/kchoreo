@@ -1,4 +1,4 @@
-# Cloudflare Pages canonical alias redirects for KChoreo
+# Cloudflare canonical alias redirects for KChoreo
 /likey /twice/likey/ 301
 /likey/ /twice/likey/ 301
 /fancy /twice/fancy/ 301

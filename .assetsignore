@@ -1,0 +1,11 @@
+# Exclude repository & Wrangler metadata from public static assets
+.git/
+.github/
+.wrangler/
+.nojekyll
+.DS_Store
+wrangler.jsonc
+wrangler.toml
+README.md
+LICENSE
+CNAME
