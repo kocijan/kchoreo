@@ -240,21 +240,13 @@
       <div id="homeHero" class="home-hero">
         <div class="home-hero-top">
           <div class="home-hero-copy">
-            <span class="home-eyebrow"><svg class="kc-icon" aria-hidden="true"><use href="#ic-zap"/></svg> Interactive K-Pop Dance Practice Studio</span>
             <h1 class="home-title">K-Pop Choreographies with Counts and Sections</h1>
             <p class="home-subtitle">
               Discover popular K-pop choreos today, explore choreographers who created them, and practice with mirror mode, section looping and slowing down.
             </p>
           </div>
-          <div class="home-hero-stats">
-            <div class="home-stat-card is-cyan">
-              <span class="home-stat-num" id="homeStatChoreos">0</span>
-              <span class="home-stat-label">Synced Choreos</span>
-            </div>
-            <div class="home-stat-card is-purple">
-              <span class="home-stat-num" id="homeStatArtists">0</span>
-              <span class="home-stat-label">Artists</span>
-            </div>
+          <div class="home-catalog-count" aria-label="Catalog size">
+            <span id="homeStatChoreos">0</span> choreos · <span id="homeStatArtists">0</span> artists
           </div>
         </div>
 
@@ -838,6 +830,7 @@
               <div id="studioFixOverrideSummary" class="fix-override-sub"></div>
             </div>
             <div class="fix-override-actions">
+              <button type="button" id="studioFixGithubIssueBtn" class="inline-add-btn fix-github-btn" title="Open a pre-filled GitHub issue on kocijan/kchoreo">Open GitHub Issue ↗</button>
               <button type="button" id="studioFixCopyIssueBtn" class="inline-add-btn" title="Copy structured Markdown issue report"><svg class="kc-icon" aria-hidden="true"><use href="#ic-copy"/></svg> Copy</button>
               <button type="button" id="studioFixResetBtn" class="inline-link-btn is-danger" title="Revert all local fixes for this song"><svg class="kc-icon" aria-hidden="true"><use href="#ic-rotate-ccw"/></svg> Reset</button>
             </div>

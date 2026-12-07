@@ -1,7 +1,11 @@
 #!/usr/bin/env node
 /**
  * Lightweight zero-dependency local preview server for KChoreo `dist/`.
- * Handles clean trailing-slash routes and custom `404.html` just like Cloudflare.
+ * Simulates Cloudflare Workers Static Assets / Pages locally:
+ * - Clean slash directory URLs (`/twice/likey/` -> `/twice/likey/index.html`)
+ * - 301 trailing-slash normalization (`/twice/likey` -> `/twice/likey/`)
+ * - Exact-path rules from `dist/_redirects` (e.g. `/likey` -> `/twice/likey/`)
+ * - Custom `404.html` responses
  */
 
 import fs from 'node:fs';
@@ -33,9 +37,39 @@ if (!fs.existsSync(path.join(DIST_DIR, 'index.html'))) {
   process.exit(1);
 }
 
+function loadRedirects(distDir) {
+  const map = new Map();
+  const redirectsPath = path.join(distDir, '_redirects');
+  if (!fs.existsSync(redirectsPath)) return map;
+  const lines = fs.readFileSync(redirectsPath, 'utf8').split(/\r?\n/);
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    const parts = line.split(/\s+/);
+    if (parts.length < 2) continue;
+    const [from, to, codeStr] = parts;
+    const status = Number(codeStr) || 301;
+    map.set(from, { to, status });
+  }
+  return map;
+}
+
+const REDIRECTS = loadRedirects(DIST_DIR);
+
 const server = http.createServer((req, res) => {
   const urlObj = new URL(req.url || '/', `http://localhost:${PORT}`);
-  let relPath = decodeURIComponent(urlObj.pathname).replace(/^\/+/, '');
+  const pathname = decodeURIComponent(urlObj.pathname);
+
+  // 1. Honor `_redirects` rules (mirrors Cloudflare exact-path redirects)
+  const redirectRule = REDIRECTS.get(pathname);
+  if (redirectRule) {
+    const dest = `${redirectRule.to}${urlObj.search}`;
+    res.writeHead(redirectRule.status, { Location: dest });
+    res.end();
+    return;
+  }
+
+  const relPath = pathname.replace(/^\/+/, '');
   let target = path.resolve(DIST_DIR, relPath);
 
   if (!target.startsWith(DIST_DIR)) {
@@ -44,14 +78,16 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // 2. Directory resolution + 301 auto-trailing-slash (mirrors Cloudflare `html_handling: "auto-trailing-slash"`)
   if (fs.existsSync(target) && fs.statSync(target).isDirectory()) {
-    target = path.join(target, 'index.html');
-  } else if (!fs.existsSync(target) && !path.extname(target)) {
-    const withIndex = path.join(target, 'index.html');
-    if (fs.existsSync(withIndex)) {
-      res.writeHead(301, { Location: `${urlObj.pathname}/${urlObj.search}` });
-      res.end();
-      return;
+    const indexPath = path.join(target, 'index.html');
+    if (fs.existsSync(indexPath)) {
+      if (pathname !== '/' && !pathname.endsWith('/')) {
+        res.writeHead(301, { Location: `${urlObj.pathname}/${urlObj.search}` });
+        res.end();
+        return;
+      }
+      target = indexPath;
     }
   }
 
@@ -62,6 +98,7 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // 3. Custom 404.html (mirrors Cloudflare `not_found_handling: "404-page"`)
   const notFound = path.join(DIST_DIR, '404.html');
   res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
   if (fs.existsSync(notFound)) {

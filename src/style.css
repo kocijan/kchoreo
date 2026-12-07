@@ -87,12 +87,6 @@ body.is-picker-open .app-header {
   z-index: 2500;
 }
 
-body.is-picker-open .timeline-playhead {
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-}
-
 .header-left {
   display: flex;
   align-items: center;
@@ -2259,32 +2253,30 @@ body.is-home-view .studio-only-control {
    ============================================================ */
 .home-view {
   width: 100%;
-  padding: 14px 4px 56px;
+  padding: 10px 4px 56px;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 24px;
 }
 
 .home-hero {
   position: relative;
-  background:
-    radial-gradient(circle at 8% 12%, rgba(255, 51, 102, 0.16), transparent 42%),
-    radial-gradient(circle at 88% 18%, rgba(0, 210, 255, 0.14), transparent 42%),
-    linear-gradient(145deg, rgba(22, 27, 38, 0.96), rgba(14, 18, 26, 0.96));
-  border: 1px solid var(--border-medium);
-  border-radius: 16px;
-  padding: 24px 26px 20px;
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: 0;
+  padding: 6px 0 18px;
+  box-shadow: none;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
 }
 
 .home-hero-top {
   display: flex;
-  align-items: flex-start;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 24px;
+  gap: 10px 24px;
   flex-wrap: wrap;
 }
 
@@ -2293,87 +2285,30 @@ body.is-home-view .studio-only-control {
   min-width: 0;
 }
 
-.home-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--accent-cyan);
-  background: rgba(0, 210, 255, 0.12);
-  border: 1px solid rgba(0, 210, 255, 0.3);
-  padding: 4px 10px;
-  border-radius: var(--radius-full);
-  margin-bottom: 10px;
-}
-
 .home-title {
-  font-size: clamp(22px, 2.6vw, 32px);
+  font-size: clamp(1.45rem, 1.15rem + 1.15vw, 2.1rem);
   font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  color: #fff;
-  margin-bottom: 8px;
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  text-wrap: balance;
+  margin-bottom: 6px;
 }
 
 .home-subtitle {
-  font-size: 13.5px;
-  line-height: 1.55;
+  font-size: 0.9rem;
+  line-height: 1.5;
   color: var(--text-secondary);
-  max-width: 720px;
+  max-inline-size: 64ch;
+  text-wrap: pretty;
 }
 
-.home-hero-stats {
-  display: flex;
-  align-items: stretch;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.home-stat-card {
-  min-width: 104px;
-  padding: 12px 14px;
-  background: rgba(10, 12, 16, 0.55);
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-}
-
-.home-stat-card.is-cyan {
-  border-color: rgba(0, 210, 255, 0.28);
-  background: rgba(0, 210, 255, 0.07);
-}
-
-.home-stat-card.is-purple {
-  border-color: rgba(168, 85, 247, 0.28);
-  background: rgba(168, 85, 247, 0.07);
-}
-
-.home-stat-num {
-  font-size: 22px;
-  font-weight: 800;
-  font-family: var(--font-mono);
-  color: #fff;
-  line-height: 1.1;
-}
-
-.home-stat-card.is-cyan .home-stat-num {
-  color: var(--accent-cyan);
-}
-
-.home-stat-card.is-purple .home-stat-num {
-  color: #c084fc;
-}
-
-.home-stat-label {
-  font-size: 11px;
+.home-catalog-count {
+  font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .home-controls-bar {
@@ -5311,8 +5246,27 @@ body.is-studio-view .main-container {
 .fix-override-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  flex-wrap: wrap;
   gap: 6px;
+}
+
+.fix-github-btn {
+  background: rgba(0, 210, 255, 0.16);
+  border-color: rgba(0, 210, 255, 0.45);
+  color: #e0f2fe;
+}
+
+.fix-github-btn:hover {
+  background: rgba(0, 210, 255, 0.28);
+  border-color: var(--accent-cyan);
+  color: #fff;
+}
+
+.fix-issue-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .fix-wizard-host {
@@ -6457,7 +6411,6 @@ body.is-studio-view .main-container {
   :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .choreo-video-card,
   :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .studio-side-rail,
   :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .video-card,
-  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .home-hero,
   :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .home-artist-card,
   :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fav-item-card,
   :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fav-map-column,
@@ -6571,7 +6524,6 @@ body.is-studio-view .main-container {
 :root:has(> head > meta[name="color-scheme"][content="light"]) body .choreo-video-card,
 :root:has(> head > meta[name="color-scheme"][content="light"]) body .studio-side-rail,
 :root:has(> head > meta[name="color-scheme"][content="light"]) body .video-card,
-:root:has(> head > meta[name="color-scheme"][content="light"]) body .home-hero,
 :root:has(> head > meta[name="color-scheme"][content="light"]) body .home-artist-card,
 :root:has(> head > meta[name="color-scheme"][content="light"]) body .fav-item-card,
 :root:has(> head > meta[name="color-scheme"][content="light"]) body .fav-map-column,
@@ -7325,6 +7277,13 @@ body.is-studio-view .main-container {
     overflow: hidden !important;
   }
 
+  /* Hide timeline playhead only on mobile where the full-screen picker covers the viewport */
+  body.is-picker-open .timeline-playhead {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
   /* Header: Compact mobile top bar (Logo + Favorites + Fav/Theme/Info icon) + Song Picker */
   .app-header {
     padding: 8px max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left));
@@ -8000,9 +7959,9 @@ body.is-studio-view .main-container {
   }
 
   .home-hero {
-    padding: 12px;
+    padding: 4px 0 12px;
     gap: 10px;
-    border-radius: 12px;
+    border-radius: 0;
     width: 100%;
     min-width: 0;
     max-width: 100%;
@@ -8010,8 +7969,8 @@ body.is-studio-view .main-container {
 
   .home-hero-top {
     flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
+    align-items: flex-start;
+    gap: 4px;
     min-width: 0;
   }
 
@@ -8021,50 +7980,20 @@ body.is-studio-view .main-container {
     min-width: 0;
   }
 
-  .home-eyebrow {
-    font-size: 10px;
-    padding: 3px 8px;
-    margin-bottom: 6px;
-    max-width: 100%;
-    white-space: normal;
-  }
-
   .home-title {
-    font-size: clamp(1.18rem, 5.2vw, 1.5rem);
+    font-size: clamp(1.2rem, 0.95rem + 1.5vw, 1.55rem);
     margin-bottom: 4px;
     text-wrap: balance;
   }
 
   .home-subtitle {
-    font-size: 12px;
-    line-height: 1.4;
+    font-size: 0.8125rem;
+    line-height: 1.42;
     text-wrap: pretty;
   }
 
-  .home-hero-stats {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-  }
-
-  .home-stat-card {
-    min-width: 0;
-    padding: 6px 10px;
-    flex-direction: row;
-    align-items: baseline;
-    justify-content: center;
-    gap: 6px;
-    border-radius: 9px;
-  }
-
-  .home-stat-num {
-    font-size: 16px;
-  }
-
-  .home-stat-label {
-    font-size: 10.5px;
-    white-space: nowrap;
+  .home-catalog-count {
+    font-size: 0.75rem;
   }
 
   .home-controls-bar {
@@ -8209,6 +8138,15 @@ body.is-studio-view .main-container {
     color: #0f172a;
     border-color: rgba(15, 23, 42, 0.16);
   }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fix-github-btn {
+    background: #e0f2fe;
+    color: #0369a1;
+    border-color: rgba(2, 132, 199, 0.35);
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fix-github-btn:hover {
+    background: #bae6fd;
+    color: #0c4a6e;
+  }
   @media (max-width: 768px) {
     :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body #navFavoritesBtn {
       background: #ffffff;
@@ -8242,6 +8180,15 @@ body.is-studio-view .main-container {
   background: #ffffff;
   color: #0f172a;
   border-color: rgba(15, 23, 42, 0.16);
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .fix-github-btn {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-color: rgba(2, 132, 199, 0.35);
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .fix-github-btn:hover {
+  background: #bae6fd;
+  color: #0c4a6e;
 }
 @media (max-width: 768px) {
   :root:has(> head > meta[name="color-scheme"][content="light"]) body #navFavoritesBtn {

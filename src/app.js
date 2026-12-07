@@ -207,9 +207,11 @@ const studioNoteSuggestionsRow = document.getElementById('studioNoteSuggestionsR
 const studioInlineClearNoteBtn = document.getElementById('studioInlineClearNoteBtn');
 const studioFixOverrideBanner = document.getElementById('studioFixOverrideBanner');
 const studioFixOverrideSummary = document.getElementById('studioFixOverrideSummary');
+const studioFixGithubIssueBtn = document.getElementById('studioFixGithubIssueBtn');
 const studioFixCopyIssueBtn = document.getElementById('studioFixCopyIssueBtn');
 const studioFixResetBtn = document.getElementById('studioFixResetBtn');
 const studioFixWizardHost = document.getElementById('studioFixWizardHost');
+const KCHOREO_GITHUB_REPO = 'kocijan/kchoreo';
 
 // View Navigation & Homepage Elements
 const logoHomeBtn = document.getElementById('logoHomeBtn');
@@ -1305,6 +1307,9 @@ async function loadCatalog() {
     }
     if (homeStatChoreos) homeStatChoreos.textContent = homeSongsArr.length.toLocaleString();
     if (homeStatArtists) homeStatArtists.textContent = homeArtistIds.size.toLocaleString();
+    if (homeSearchInput) {
+      homeSearchInput.placeholder = `Search ${homeSongsArr.length.toLocaleString()} choreos, ${homeArtistIds.size.toLocaleString()} artists, acronyms (tw tif, skz god), or choreographers...`;
+    }
 
     // Populate legacy select element options for fallback
     if (songSelect) {
@@ -2417,7 +2422,7 @@ function updateHomeTabButtons() {
   });
 }
 
-function createHomeSongCard(song, { isFeatured = false, activeChoreoId = null } = {}) {
+function createHomeSongCard(song, { isFeatured = false, isAboveFold = false, activeChoreoId = null } = {}) {
   const card = document.createElement('article');
   card.className = isFeatured ? 'choreo-video-card is-featured' : 'choreo-video-card';
   card.tabIndex = 0;
@@ -2471,12 +2476,12 @@ function createHomeSongCard(song, { isFeatured = false, activeChoreoId = null } 
     }
   }
 
-  const thumbLoadAttr = isFeatured ? 'fetchpriority="high"' : 'loading="lazy"';
+  const thumbLoadAttr = (isFeatured || isAboveFold) ? 'fetchpriority="high"' : 'loading="lazy" fetchpriority="low"';
   const isFav = isSongFavorited(song.id);
 
   card.innerHTML = `
     <div class="choreo-thumb-wrap">
-      ${thumbUrl ? `<img class="choreo-thumb-img" src="${thumbUrl}" alt="${escapeHtml(song.artist)} - ${escapeHtml(song.title)}" ${thumbLoadAttr} decoding="async" />` : ''}
+      ${thumbUrl ? `<img class="choreo-thumb-img" src="${thumbUrl}" alt="${escapeHtml(song.artist)} - ${escapeHtml(song.title)}" width="320" height="180" ${thumbLoadAttr} decoding="async" />` : ''}
       <div class="choreo-thumb-scrim"></div>
       ${tlBadgeHtml}
       <button type="button" class="card-fav-btn ${isFav ? 'is-favorited' : ''}" data-song-id="${escapeHtml(song.id)}" title="${isFav ? 'Remove from Favorites' : 'Save to Favorites'}" aria-label="${isFav ? 'Remove from Favorites' : 'Save to Favorites'}" aria-pressed="${isFav}">${isFav ? '★' : '☆'}</button>
@@ -2526,7 +2531,7 @@ function renderHomeTrendingGrid(trendingPool) {
   homeTrendingGrid.innerHTML = '';
   const visibleSongs = Array.isArray(trendingPool) ? trendingPool.slice(0, 16) : [];
   visibleSongs.forEach((s, idx) => {
-    homeTrendingGrid.appendChild(createHomeSongCard(s, { isFeatured: idx === 0 }));
+    homeTrendingGrid.appendChild(createHomeSongCard(s, { isFeatured: idx === 0, isAboveFold: idx < 3 }));
   });
 }
 
@@ -6800,10 +6805,15 @@ function buildGithubIssueMarkdown(songId) {
   const songMeta = catalogSongs[songId] || {};
   const ops = getSongTrackFixes(songId);
   const meta = (currentSongData && currentSongData.metadata) || {};
+  const slug = getSongSlugFromMeta(songMeta);
+  const pageUrl = songMeta.artist_id && slug
+    ? `https://kchoreo.com/${encodeURIComponent(songMeta.artist_id)}/${encodeURIComponent(slug)}/`
+    : '';
   const lines = [
     `### Sync / Metadata Fix Report: ${songMeta.artist || ''} — ${songMeta.title || songId}`,
     '',
     `- **Song ID:** \`${songId}\``,
+    ...(pageUrl ? [`- **Page URL:** ${pageUrl}`] : []),
     `- **YouTube ID:** \`${songMeta.youtube_id || meta.youtube_id || 'N/A'}\``,
     `- **Current BPM / Meter:** \`${meta.bpm || songMeta.bpm || '?'} BPM\` (${meta.time_signature || '4/4'})`,
     '',
@@ -6818,16 +6828,41 @@ function buildGithubIssueMarkdown(songId) {
   return lines.join('\n');
 }
 
-function copyFixIssueMarkdown() {
+function buildGithubIssueUrl(songId) {
+  const songMeta = catalogSongs[songId] || {};
+  const artist = (songMeta.artist || '').trim();
+  const titleText = (songMeta.title || songId || 'Track').trim();
+  const issueTitle = `[Sync Fix] ${artist ? `${artist} – ` : ''}${titleText}`;
+  let body = buildGithubIssueMarkdown(songId);
+  const MAX_BODY_CHARS = 6200;
+  if (body.length > MAX_BODY_CHARS) {
+    body = `${body.slice(0, MAX_BODY_CHARS)}\n\n*(Report truncated to fit URL length — click "Copy Markdown" in Studio to paste the full JSON payload.)*`;
+  }
+  const params = new URLSearchParams({
+    labels: 'sync-fix',
+    title: issueTitle,
+    body
+  });
+  return `https://github.com/${KCHOREO_GITHUB_REPO}/issues/new?${params.toString()}`;
+}
+
+function openFixGithubIssue(songId = currentSongId) {
+  if (!songId) return;
+  const url = buildGithubIssueUrl(songId);
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+function copyFixIssueMarkdown(triggerBtn = studioFixCopyIssueBtn) {
   if (!currentSongId) return;
   const md = buildGithubIssueMarkdown(currentSongId);
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(md).then(() => {
-      if (studioFixCopyIssueBtn) {
-        const old = studioFixCopyIssueBtn.textContent;
-        studioFixCopyIssueBtn.textContent = '✓ Copied!';
+      const btn = triggerBtn || studioFixCopyIssueBtn;
+      if (btn) {
+        const old = btn.innerHTML;
+        btn.textContent = '✓ Copied!';
         setTimeout(() => {
-          if (studioFixCopyIssueBtn) studioFixCopyIssueBtn.textContent = old;
+          if (btn) btn.innerHTML = old;
         }, 1600);
       }
     }).catch(() => {});
@@ -6836,8 +6871,11 @@ function copyFixIssueMarkdown() {
 
 function initStudioFixWizard() {
   loadSavedTrackFixes();
+  if (studioFixGithubIssueBtn) {
+    studioFixGithubIssueBtn.addEventListener('click', () => openFixGithubIssue());
+  }
   if (studioFixCopyIssueBtn) {
-    studioFixCopyIssueBtn.addEventListener('click', () => copyFixIssueMarkdown());
+    studioFixCopyIssueBtn.addEventListener('click', () => copyFixIssueMarkdown(studioFixCopyIssueBtn));
   }
   if (studioFixResetBtn) {
     studioFixResetBtn.addEventListener('click', () => resetLocalTrackFixes());
@@ -6928,6 +6966,27 @@ function renderFixWizard() {
       prev.className = 'fix-issue-preview';
       prev.textContent = buildGithubIssueMarkdown(currentSongId);
       studioFixWizardHost.appendChild(prev);
+
+      const actionsRow = document.createElement('div');
+      actionsRow.className = 'fix-issue-actions';
+
+      const ghBtn = document.createElement('button');
+      ghBtn.type = 'button';
+      ghBtn.className = 'inline-add-btn fix-github-btn';
+      ghBtn.textContent = 'Open GitHub Issue ↗';
+      ghBtn.title = `Open a pre-filled GitHub issue on ${KCHOREO_GITHUB_REPO}`;
+      ghBtn.addEventListener('click', () => openFixGithubIssue(currentSongId));
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'inline-add-btn';
+      copyBtn.innerHTML = `${kcIcon('copy')} Copy Markdown`;
+      copyBtn.title = 'Copy structured Markdown issue report';
+      copyBtn.addEventListener('click', () => copyFixIssueMarkdown(copyBtn));
+
+      actionsRow.appendChild(ghBtn);
+      actionsRow.appendChild(copyBtn);
+      studioFixWizardHost.appendChild(actionsRow);
     }
     return;
   }
