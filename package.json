@@ -1,0 +1,15 @@
+{
+  "name": "kchoreo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "KChoreo (kchoreo.com) — Interactive K-Pop Dance Practice Studio with live 8-counts, song sections, mirror mode, and verified choreographer credits.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/preview.mjs",
+    "check": "node --check src/app.js && node scripts/build.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

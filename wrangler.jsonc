@@ -1,9 +1,11 @@
 {
   // Cloudflare Workers Static Assets configuration for KChoreo (kchoreo.com)
+  // Build command in Cloudflare: `node scripts/build.mjs` (or `npm run build`)
+  // Deploy command in Cloudflare: `npx wrangler deploy`
   "name": "kchoreo",
   "compatibility_date": "2025-11-01",
   "assets": {
-    "directory": ".",
+    "directory": "./dist",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   }

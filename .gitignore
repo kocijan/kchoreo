@@ -1,0 +1,9 @@
+# Generated static build output (built locally & on Cloudflare via `node scripts/build.mjs`)
+dist/
+
+# Tooling & OS noise
+.wrangler/
+node_modules/
+.DS_Store
+Thumbs.db
+*.log

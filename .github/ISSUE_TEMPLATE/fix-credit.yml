@@ -1,0 +1,27 @@
+name: Choreographer Credit or Source Update
+description: Add or correct choreographer credits, roles, profile details, or primary source links.
+title: "[Credits] "
+labels: ["credits"]
+body:
+  - type: input
+    id: subject
+    attributes:
+      label: Song or Choreographer
+      placeholder: "e.g. ITZY – DALLA DALLA or Kyle Hanagami"
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: Requested Change
+      placeholder: "Describe which choreographer(s), role(s), or profile fields should be added or updated."
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Primary Source Link(s)
+      description: Please include verifiable links (e.g. choreographer Instagram/YouTube post, official agency credit, interview, or performance credit).
+      placeholder: "https://..."
+    validations:
+      required: true
