@@ -61,6 +61,7 @@ body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
   font-family: var(--font-main);
+  font-size-adjust: from-font;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -156,7 +157,8 @@ body.is-picker-open .app-header {
   box-shadow: 0 2px 10px rgba(255, 51, 102, 0.2);
 }
 
-body.is-home-view .studio-only-control {
+body.is-home-view .studio-only-control,
+body:not(.is-studio-view) .studio-only-control {
   display: none !important;
 }
 
@@ -2301,14 +2303,6 @@ body.is-home-view .studio-only-control {
   color: var(--text-secondary);
   max-inline-size: 64ch;
   text-wrap: pretty;
-}
-
-.home-catalog-count {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-muted);
-  white-space: nowrap;
 }
 
 .home-controls-bar {
@@ -4623,12 +4617,6 @@ dialog::backdrop {
   white-space: nowrap;
 }
 
-.ac-badge.is-acronym {
-  background: rgba(168, 85, 247, 0.2);
-  color: #e9d5ff;
-  border: 1px solid rgba(168, 85, 247, 0.4);
-}
-
 .ac-footer {
   border-top: 1px solid var(--border-subtle);
   margin-top: 4px;
@@ -5771,8 +5759,15 @@ body.is-studio-view .main-container {
   font-size: 12px;
   font-weight: 600;
   padding: 5px 10px;
+  width: 172px;
+  max-width: 100%;
+  text-overflow: ellipsis;
   outline: none;
   cursor: pointer;
+}
+
+#homeYearFilter {
+  width: 112px;
 }
 
 .home-facet-select:focus {
@@ -6375,11 +6370,11 @@ body.is-studio-view .main-container {
     --bg-card: #ffffff;
     --bg-elevated: #eef2f9;
     --bg-hover: #e2e8f0;
-    --border-subtle: rgba(15, 23, 42, 0.1);
-    --border-medium: rgba(15, 23, 42, 0.18);
+    --border-subtle: rgba(15, 23, 42, 0.12);
+    --border-medium: rgba(15, 23, 42, 0.22);
     --text-primary: #0f172a;
-    --text-secondary: #475569;
-    --text-muted: #64748b;
+    --text-secondary: #334155;
+    --text-muted: #475569;
     --accent-cyan: #0284c7;
     --accent-cyan-glow: rgba(2, 132, 199, 0.25);
   }
@@ -6391,11 +6386,11 @@ body.is-studio-view .main-container {
   --bg-card: #ffffff;
   --bg-elevated: #eef2f9;
   --bg-hover: #e2e8f0;
-  --border-subtle: rgba(15, 23, 42, 0.1);
-  --border-medium: rgba(15, 23, 42, 0.18);
+  --border-subtle: rgba(15, 23, 42, 0.12);
+  --border-medium: rgba(15, 23, 42, 0.22);
   --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
+  --text-secondary: #334155;
+  --text-muted: #475569;
   --accent-cyan: #0284c7;
   --accent-cyan-glow: rgba(2, 132, 199, 0.25);
 }
@@ -6737,6 +6732,7 @@ body.is-studio-view .main-container {
   gap: 14px;
   overflow-x: auto;
   overflow-y: visible;
+  min-height: 292px;
   scroll-snap-type: x proximity;
   overscroll-behavior-x: contain;
   touch-action: manipulation;
@@ -6751,9 +6747,67 @@ body.is-studio-view .main-container {
   }
 }
 
-.home-carousel-track > .choreo-video-card {
+.home-carousel-track > .choreo-video-card,
+.home-carousel-track > .home-skeleton-card {
   flex: 0 0 clamp(248px, 22vw, 290px);
   scroll-snap-align: start;
+}
+
+/* Initial Load Skeleton Cards (Prevents CLS before catalog.json resolves) */
+.home-skeleton-card {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  overflow: hidden;
+  min-height: 274px;
+  display: flex;
+  flex-direction: column;
+}
+
+.home-skeleton-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--bg-elevated);
+}
+
+.home-skeleton-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.home-skeleton-line {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--bg-elevated);
+}
+
+.home-skeleton-line.is-lg {
+  width: 78%;
+  height: 14px;
+}
+
+.home-skeleton-line.is-sm {
+  width: 52%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-skeleton-thumb,
+  .home-skeleton-line {
+    animation: homeSkeletonPulse 1.4s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes homeSkeletonPulse {
+  from { opacity: 0.55; }
+  to { opacity: 0.95; }
+}
+
+/* Defer rendering strictly below-the-fold Discover rails without causing scroll jumps */
+.home-discover-content > .home-section:nth-child(n+3) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 360px;
 }
 
 /* 2-Row Horizontal Carousel for Artists & Choreographers (Clean Even Rows!) */
@@ -6763,6 +6817,7 @@ body.is-studio-view .main-container {
   grid-template-rows: repeat(2, minmax(0, auto));
   grid-auto-columns: minmax(195px, 222px);
   gap: 10px 12px;
+  min-height: 146px;
 }
 
 .home-carousel-track.is-people-grid > .home-artist-card {
@@ -7992,10 +8047,6 @@ body.is-studio-view .main-container {
     text-wrap: pretty;
   }
 
-  .home-catalog-count {
-    font-size: 0.75rem;
-  }
-
   .home-controls-bar {
     flex-direction: column;
     align-items: stretch;
@@ -8063,7 +8114,8 @@ body.is-studio-view .main-container {
     font-size: 10.5px;
   }
 
-  .home-facet-select {
+  .home-facet-select,
+  #homeYearFilter {
     width: 100%;
     min-width: 0;
     min-height: 36px;
@@ -8211,4 +8263,573 @@ body.is-studio-view .main-container {
     color: #334155;
     border-color: rgba(15, 23, 42, 0.12);
   }
+}
+
+
+/* ============================================================
+   Light Mode Song Picker & High-Contrast Surface/Text Fixes
+   ============================================================ */
+@media (prefers-color-scheme: light) {
+  /* Song Picker Dropdown (Eliminates dark grey columns/headers & low-contrast pills) */
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-search-header {
+    background: #ffffff;
+    border-bottom-color: rgba(15, 23, 42, 0.12);
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-search-input:focus {
+    background: #ffffff;
+    color: #0f172a;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-search-clear:hover,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .home-search-clear:hover {
+    color: #0f172a;
+    background: #e2e8f0;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-stats-pill {
+    background: #eef2f9;
+    color: #334155;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-artists-column {
+    background: #f8fafc;
+    border-right-color: rgba(15, 23, 42, 0.12);
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-artist-item:hover {
+    background: #e9eff7;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-artist-item.is-selected {
+    background: linear-gradient(90deg, rgba(225, 29, 72, 0.12), rgba(225, 29, 72, 0.02));
+    border-left-color: #e11d48;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-artist-item.is-keyboard-focused {
+    background: #e0f2fe;
+    outline-color: #0284c7;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-artist-badge,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-song-year,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fav-folder-count {
+    background: #e2e8f0;
+    color: #1e293b;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-songs-column {
+    background: #ffffff;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-songs-header {
+    background: #f1f5f9;
+    border-bottom-color: rgba(15, 23, 42, 0.12);
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-songs-sort-select {
+    background: #ffffff;
+    color: #0f172a;
+    border-color: rgba(15, 23, 42, 0.22);
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-songs-sort-select:hover,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-songs-sort-select:focus {
+    background: #f0f9ff;
+    border-color: #0284c7;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-songs-sort-select option {
+    background: #ffffff;
+    color: #0f172a;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-song-card {
+    background: #f8fafc;
+    border-color: rgba(15, 23, 42, 0.12);
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-song-card:hover {
+    background: #eef2f9;
+    border-color: rgba(15, 23, 42, 0.24);
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-song-card.is-current {
+    background: linear-gradient(135deg, rgba(225, 29, 72, 0.11), rgba(124, 58, 237, 0.08));
+    border-color: #e11d48;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-song-card.is-keyboard-focused {
+    background: #e0f2fe;
+    border-color: #0284c7;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-card-sync-pill {
+    background: #e0f2fe;
+    color: #0369a1;
+    border-color: rgba(2, 132, 199, 0.35);
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-point-dance-tag,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .choreo-mini-tag.is-point {
+    background: #fef3c7;
+    color: #92400e;
+    border-color: rgba(180, 83, 9, 0.35);
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-chevron {
+    color: #475569;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-fav-btn {
+    color: #64748b;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-fav-btn:hover,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-fav-btn.is-favorited {
+    color: #b45309;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-footer-bar {
+    background: #f1f5f9;
+    border-top-color: rgba(15, 23, 42, 0.12);
+    color: #475569;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .kbd-hint kbd {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.22);
+    color: #334155;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .picker-sync-badge.is-video {
+    background: #f3e8ff;
+    color: #6d28d9;
+    border-color: rgba(109, 40, 217, 0.3);
+  }
+
+  /* High-Contrast Tags, Filters, Autocomplete, Favorites, Rails & Fix Wizard */
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .choreo-mini-tag {
+    background: #f1f5f9;
+    border-color: rgba(15, 23, 42, 0.14);
+    color: #334155;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .choreo-mini-tag.is-choreo,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .studio-choreo-chip {
+    background: #f5f3ff;
+    border-color: rgba(109, 40, 217, 0.28);
+    color: #6d28d9;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .choreo-mini-tag.is-choreo-btn:hover,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .studio-choreo-chip:hover {
+    background: #ede9fe;
+    border-color: #6d28d9;
+    color: #4c1d95;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .home-filter-tab {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.16);
+    color: #334155;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .home-filter-tab:hover {
+    background: #e2e8f0;
+    border-color: rgba(15, 23, 42, 0.26);
+    color: #0f172a;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .nav-pill-btn:hover {
+    background: rgba(15, 23, 42, 0.08);
+    color: #0f172a;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .home-see-all-btn {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.18);
+    color: #0369a1;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .home-see-all-btn:hover {
+    background: #e0f2fe;
+    border-color: #0284c7;
+    color: #0c4a6e;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .home-facet-clear {
+    background: #ffe4e6;
+    border-color: rgba(190, 18, 60, 0.35);
+    color: #be123c;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .home-facet-clear:hover {
+    background: #be123c;
+    color: #ffffff;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .ac-badge {
+    background: #eef2f9;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    color: #334155;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .ac-item:hover,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .ac-item.is-active {
+    background: #e0f2fe;
+    border-color: rgba(2, 132, 199, 0.35);
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .nav-count-badge,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .tab-count-pill,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .header-fav-btn.is-favorited,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .studio-fav-pill-btn.is-favorited,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .studio-action-btn.is-favorited,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .inline-suggest-chip.is-highlight,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fix-mod4-warn,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .alt-version-badge {
+    background: #fef3c7;
+    border-color: rgba(180, 83, 9, 0.38);
+    color: #92400e;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .studio-version-wrap {
+    background: #f0f9ff;
+    border-color: rgba(2, 132, 199, 0.35);
+    color: #0369a1;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .export-btn:hover,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .export-btn[aria-expanded="true"],
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .export-dropdown-item:hover,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .export-dropdown-item:focus-visible,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fav-view-btn:hover,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fav-view-btn.active,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fav-folder-pill:hover,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fav-folder-pill.active,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fav-folder-manage-btn:hover,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fav-order-btn:hover:not(:disabled),
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fav-mini-btn:hover,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .studio-rail-icon-btn:hover,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .studio-left-manage-btn:hover,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .recent-rail-remove:hover,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .studio-mini-ghost-btn:hover,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .inline-suggest-chip:hover,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .control-btn.leadin-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fav-song-title,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fav-map-col-title,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fav-empty-state h3,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .studio-song-title,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .recent-chip-title {
+    color: #0f172a;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .recent-viewed-bar,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fav-empty-state,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fav-note-box,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fav-map-card,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fav-folder-select {
+    background: #f8fafc;
+    color: #1e293b;
+    border-color: rgba(15, 23, 42, 0.14);
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fav-mini-btn.is-danger:hover,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .danger-ghost-btn:hover,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .inline-link-btn.is-danger {
+    color: #b91c1c;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fav-label-pill.color-pink {
+    background: #ffe4e6;
+    border-color: rgba(190, 18, 60, 0.32);
+    color: #be123c;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fav-label-pill.color-purple {
+    background: #f3e8ff;
+    border-color: rgba(109, 40, 217, 0.32);
+    color: #6d28d9;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fav-label-pill.color-amber {
+    background: #fef3c7;
+    border-color: rgba(180, 83, 9, 0.35);
+    color: #92400e;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .inline-add-btn {
+    background: #e0f2fe;
+    border-color: rgba(2, 132, 199, 0.38);
+    color: #0369a1;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .inline-add-btn:hover {
+    background: #bae6fd;
+    color: #0c4a6e;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fix-override-banner {
+    background: #fef3c7;
+    border-color: rgba(180, 83, 9, 0.42);
+    color: #92400e;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fix-override-sub {
+    color: #78350f;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fix-preview-box,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .fix-issue-preview {
+    background: #f1f5f9;
+    border-color: rgba(15, 23, 42, 0.14);
+    color: #1e293b;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .confirm-dialog-message {
+    color: #334155;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .home-skeleton-card {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.1);
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .home-skeleton-thumb,
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) body .home-skeleton-line {
+    background: #e2e8f0;
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-search-header {
+  background: #ffffff;
+  border-bottom-color: rgba(15, 23, 42, 0.12);
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-search-input:focus {
+  background: #ffffff;
+  color: #0f172a;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-search-clear:hover,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .home-search-clear:hover {
+  color: #0f172a;
+  background: #e2e8f0;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-stats-pill {
+  background: #eef2f9;
+  color: #334155;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-artists-column {
+  background: #f8fafc;
+  border-right-color: rgba(15, 23, 42, 0.12);
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-artist-item:hover {
+  background: #e9eff7;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-artist-item.is-selected {
+  background: linear-gradient(90deg, rgba(225, 29, 72, 0.12), rgba(225, 29, 72, 0.02));
+  border-left-color: #e11d48;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-artist-item.is-keyboard-focused {
+  background: #e0f2fe;
+  outline-color: #0284c7;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-artist-badge,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-song-year,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .fav-folder-count {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-songs-column {
+  background: #ffffff;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-songs-header {
+  background: #f1f5f9;
+  border-bottom-color: rgba(15, 23, 42, 0.12);
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-songs-sort-select {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.22);
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-songs-sort-select:hover,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-songs-sort-select:focus {
+  background: #f0f9ff;
+  border-color: #0284c7;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-songs-sort-select option {
+  background: #ffffff;
+  color: #0f172a;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-song-card {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-song-card:hover {
+  background: #eef2f9;
+  border-color: rgba(15, 23, 42, 0.24);
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-song-card.is-current {
+  background: linear-gradient(135deg, rgba(225, 29, 72, 0.11), rgba(124, 58, 237, 0.08));
+  border-color: #e11d48;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-song-card.is-keyboard-focused {
+  background: #e0f2fe;
+  border-color: #0284c7;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-card-sync-pill {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-color: rgba(2, 132, 199, 0.35);
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-point-dance-tag,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .choreo-mini-tag.is-point {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: rgba(180, 83, 9, 0.35);
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-chevron {
+  color: #475569;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-fav-btn {
+  color: #64748b;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-fav-btn:hover,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-fav-btn.is-favorited {
+  color: #b45309;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-footer-bar {
+  background: #f1f5f9;
+  border-top-color: rgba(15, 23, 42, 0.12);
+  color: #475569;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .kbd-hint kbd {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.22);
+  color: #334155;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .picker-sync-badge.is-video {
+  background: #f3e8ff;
+  color: #6d28d9;
+  border-color: rgba(109, 40, 217, 0.3);
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .choreo-mini-tag {
+  background: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #334155;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .choreo-mini-tag.is-choreo,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .studio-choreo-chip {
+  background: #f5f3ff;
+  border-color: rgba(109, 40, 217, 0.28);
+  color: #6d28d9;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .choreo-mini-tag.is-choreo-btn:hover,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .studio-choreo-chip:hover {
+  background: #ede9fe;
+  border-color: #6d28d9;
+  color: #4c1d95;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .home-filter-tab {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.16);
+  color: #334155;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .home-filter-tab:hover {
+  background: #e2e8f0;
+  border-color: rgba(15, 23, 42, 0.26);
+  color: #0f172a;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .nav-pill-btn:hover {
+  background: rgba(15, 23, 42, 0.08);
+  color: #0f172a;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .home-see-all-btn {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.18);
+  color: #0369a1;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .home-see-all-btn:hover {
+  background: #e0f2fe;
+  border-color: #0284c7;
+  color: #0c4a6e;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .home-facet-clear {
+  background: #ffe4e6;
+  border-color: rgba(190, 18, 60, 0.35);
+  color: #be123c;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .home-facet-clear:hover {
+  background: #be123c;
+  color: #ffffff;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .ac-badge {
+  background: #eef2f9;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  color: #334155;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .ac-item:hover,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .ac-item.is-active {
+  background: #e0f2fe;
+  border-color: rgba(2, 132, 199, 0.35);
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .nav-count-badge,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .tab-count-pill,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .header-fav-btn.is-favorited,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .studio-fav-pill-btn.is-favorited,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .studio-action-btn.is-favorited,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .inline-suggest-chip.is-highlight,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .fix-mod4-warn,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .alt-version-badge {
+  background: #fef3c7;
+  border-color: rgba(180, 83, 9, 0.38);
+  color: #92400e;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .studio-version-wrap {
+  background: #f0f9ff;
+  border-color: rgba(2, 132, 199, 0.35);
+  color: #0369a1;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .export-btn:hover,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .export-btn[aria-expanded="true"],
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .export-dropdown-item:hover,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .export-dropdown-item:focus-visible,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .fav-view-btn:hover,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .fav-view-btn.active,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .fav-folder-pill:hover,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .fav-folder-pill.active,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .fav-folder-manage-btn:hover,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .fav-order-btn:hover:not(:disabled),
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .fav-mini-btn:hover,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .studio-rail-icon-btn:hover,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .studio-left-manage-btn:hover,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .recent-rail-remove:hover,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .studio-mini-ghost-btn:hover,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .inline-suggest-chip:hover,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .control-btn.leadin-btn:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .fav-song-title,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .fav-map-col-title,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .fav-empty-state h3,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .studio-song-title,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .recent-chip-title {
+  color: #0f172a;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .recent-viewed-bar,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .fav-empty-state,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .fav-note-box,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .fav-map-card,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .fav-folder-select {
+  background: #f8fafc;
+  color: #1e293b;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .fav-mini-btn.is-danger:hover,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .danger-ghost-btn:hover,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .inline-link-btn.is-danger {
+  color: #b91c1c;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .fav-label-pill.color-pink {
+  background: #ffe4e6;
+  border-color: rgba(190, 18, 60, 0.32);
+  color: #be123c;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .fav-label-pill.color-purple {
+  background: #f3e8ff;
+  border-color: rgba(109, 40, 217, 0.32);
+  color: #6d28d9;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .fav-label-pill.color-amber {
+  background: #fef3c7;
+  border-color: rgba(180, 83, 9, 0.35);
+  color: #92400e;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .inline-add-btn {
+  background: #e0f2fe;
+  border-color: rgba(2, 132, 199, 0.38);
+  color: #0369a1;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .inline-add-btn:hover {
+  background: #bae6fd;
+  color: #0c4a6e;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .fix-override-banner {
+  background: #fef3c7;
+  border-color: rgba(180, 83, 9, 0.42);
+  color: #92400e;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .fix-override-sub {
+  color: #78350f;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .fix-preview-box,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .fix-issue-preview {
+  background: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #1e293b;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .confirm-dialog-message {
+  color: #334155;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .home-skeleton-card {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.1);
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .home-skeleton-thumb,
+:root:has(> head > meta[name="color-scheme"][content="light"]) body .home-skeleton-line {
+  background: #e2e8f0;
 }

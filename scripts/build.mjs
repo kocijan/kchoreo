@@ -118,10 +118,14 @@ function getSongRelPath(song) {
   return `/${aid}/${slug}/`;
 }
 
-function prepareBaseTemplate(rawHtml, cssHash, jsHash) {
+function prepareBaseTemplate(rawHtml, cssHash, jsHash, dataHash) {
+  const preloads =
+    `  <link rel="preload" href="/catalog.json?v=${dataHash}" as="fetch" crossorigin="anonymous">\n` +
+    `  <link rel="preload" href="/choreographers.json?v=${dataHash}" as="fetch" crossorigin="anonymous">`;
   return rawHtml
     .replaceAll('href="favicon.svg"', 'href="/favicon.svg"')
     .replaceAll('href="style.css"', `href="/style.css?v=${cssHash}"`)
+    .replace('</head>', () => `${preloads}\n</head>`)
     .replace(
       '<script src="app.js"></script>',
       `__KCHOREO_BOOT_SCRIPT__\n  <script src="/app.js?v=${jsHash}"></script>`,
@@ -140,6 +144,7 @@ function renderPage(
     imageHeight = 630,
     ogType = 'website',
     routeObj = { type: 'home' },
+    dataHash = '',
     jsonLd = null,
     noscriptHtml = '',
     noindex = false,
@@ -161,6 +166,11 @@ function renderPage(
   out = out.replace(RE_TW_IMAGE, () => `<meta name="twitter:image" content="${escAttr(imageUrl)}">`);
 
   const extraHead = [];
+  if (routeObj.type === 'song' && routeObj.id && dataHash) {
+    extraHead.push(
+      `  <link rel="preload" href="/songs/${escAttr(routeObj.id)}.json?v=${dataHash}" as="fetch" crossorigin="anonymous">`,
+    );
+  }
   if (noindex) {
     extraHead.push('  <meta name="robots" content="noindex, follow">');
   }
@@ -169,6 +179,20 @@ function renderPage(
   }
   if (extraHead.length > 0) {
     out = out.replace('</head>', () => `${extraHead.join('\n')}\n</head>`);
+  }
+
+  // Match initial server-rendered view state to prevent flashing controls or layout shift before JS hydrates
+  if (routeObj.type === 'song') {
+    out = out
+      .replace('<body class="is-home-view">', '<body class="is-studio-view">')
+      .replace('id="navHomeBtn" class="nav-pill-btn active" aria-pressed="true"', 'id="navHomeBtn" class="nav-pill-btn" aria-pressed="false"')
+      .replace('id="navStudioBtn" class="nav-pill-btn" aria-pressed="false"', 'id="navStudioBtn" class="nav-pill-btn active" aria-pressed="true"')
+      .replace('<section id="homeView" class="home-view"', '<section id="homeView" class="home-view hidden"')
+      .replace('<div id="studioView" class="studio-pane studio-workspace hidden">', '<div id="studioView" class="studio-pane studio-workspace">');
+  } else if (routeObj.type === 'artist' || routeObj.type === 'choreographer') {
+    out = out
+      .replace('<div id="homeDiscoverContent" class="home-discover-content">', '<div id="homeDiscoverContent" class="home-discover-content hidden">')
+      .replace('<div id="homeFilteredSection" class="home-filtered-section hidden">', '<div id="homeFilteredSection" class="home-filtered-section">');
   }
 
   const bootJs =
@@ -318,7 +342,7 @@ function main() {
   const dataHash = sha256Short([catalogSrc, choreosSrc, sourcesSrc]);
 
   const rawIndexHtml = fs.readFileSync(indexSrc, 'utf8');
-  const baseTemplate = prepareBaseTemplate(rawIndexHtml, cssHash, jsHash);
+  const baseTemplate = prepareBaseTemplate(rawIndexHtml, cssHash, jsHash, dataHash);
 
   // Build lookup indexes & validate zero route collisions
   const songsDict = catalog.songs || {};
@@ -517,6 +541,7 @@ function main() {
       imageHeight: ogH,
       ogType: 'music.song',
       routeObj: { type: 'song', id: sid, artist_id: aid, song_slug: slug },
+      dataHash,
       jsonLd: songJsonLd,
       noindex: Boolean(s.is_nonstandard_video),
       noscriptHtml:

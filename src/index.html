@@ -36,10 +36,11 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://img.youtube.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="is-home-view">
   <!-- FOSS Lucide SVG Icon Sprite (ISC License — https://lucide.dev) -->
   <svg xmlns="http://www.w3.org/2000/svg" class="visually-hidden" aria-hidden="true">
     <symbol id="ic-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
@@ -130,7 +131,7 @@
           <div class="picker-search-header">
             <div class="picker-search-input-wrap">
               <span class="picker-search-icon" aria-hidden="true"><svg class="kc-icon" aria-hidden="true"><use href="#ic-search"/></svg></span>
-              <input type="text" id="pickerSearchInput" class="picker-search-input" placeholder="Search artist + song, acronyms (e.g. tw tif, skz god), or choreographer..." autocomplete="off" spellcheck="false" />
+              <input type="text" id="pickerSearchInput" class="picker-search-input" placeholder="Search artist + song, acronyms (e.g. tw tif, bp hylt), or choreographer..." autocomplete="off" spellcheck="false" />
               <button type="button" id="pickerSearchClear" class="picker-search-clear hidden" title="Clear search">✕</button>
             </div>
             <div class="picker-stats-pill">
@@ -245,9 +246,6 @@
               Discover popular K-pop choreos today, explore choreographers who created them, and practice with mirror mode, section looping and slowing down.
             </p>
           </div>
-          <div class="home-catalog-count" aria-label="Catalog size">
-            <span id="homeStatChoreos">0</span> choreos · <span id="homeStatArtists">0</span> artists
-          </div>
         </div>
 
         <div class="home-controls-bar">
@@ -257,7 +255,7 @@
               type="text"
               id="homeSearchInput"
               class="home-search-input"
-              placeholder="Search songs, artists, acronyms (e.g. tw tif, skz god), Korean names, or choreographers..."
+              placeholder="Search songs, artists, acronyms (e.g. tw tif, bp hylt), Korean names, or choreographers..."
               autocomplete="off"
               spellcheck="false"
               role="combobox"
@@ -270,7 +268,6 @@
           </div>
           <div class="home-filter-tabs" id="homeFilterTabs" role="tablist">
             <button type="button" class="home-filter-tab active" data-tab="discover"><svg class="kc-icon" aria-hidden="true"><use href="#ic-sparkles"/></svg> Discover</button>
-            <button type="button" class="home-filter-tab" data-tab="favorites"><svg class="kc-icon" aria-hidden="true"><use href="#ic-star"/></svg> Favorites <span id="homeFavTabCount" class="tab-count-pill hidden">0</span></button>
             <button type="button" class="home-filter-tab" data-tab="trending"><svg class="kc-icon" aria-hidden="true"><use href="#ic-flame"/></svg> Most Popular Today</button>
             <button type="button" class="home-filter-tab" data-tab="alltime"><svg class="kc-icon" aria-hidden="true"><use href="#ic-trophy"/></svg> Most Viewed</button>
             <button type="button" class="home-filter-tab" data-tab="latest"><svg class="kc-icon" aria-hidden="true"><use href="#ic-clock"/></svg> Newest</button>
@@ -320,16 +317,21 @@
             </div>
             <div class="home-carousel-header-actions">
               <div class="home-carousel-steppers">
-                <button type="button" class="home-carousel-btn" data-carousel-target="homeTrendingGrid" data-carousel-dir="-1" aria-label="Scroll trending choreos left"><svg class="kc-icon kc-icon-md" aria-hidden="true"><use href="#ic-chevron-left"/></svg></button>
-                <button type="button" class="home-carousel-btn" data-carousel-target="homeTrendingGrid" data-carousel-dir="1" aria-label="Scroll trending choreos right"><svg class="kc-icon kc-icon-md" aria-hidden="true"><use href="#ic-chevron-right"/></svg></button>
+                <button type="button" class="home-carousel-btn" data-carousel-target="homeTrendingGrid" data-carousel-dir="-1" aria-label="Scroll trending choreos left" disabled><svg class="kc-icon kc-icon-md" aria-hidden="true"><use href="#ic-chevron-left"/></svg></button>
+                <button type="button" class="home-carousel-btn" data-carousel-target="homeTrendingGrid" data-carousel-dir="1" aria-label="Scroll trending choreos right" disabled><svg class="kc-icon kc-icon-md" aria-hidden="true"><use href="#ic-chevron-right"/></svg></button>
               </div>
               <button type="button" class="home-see-all-btn" data-jump-tab="trending">View All Trending →</button>
             </div>
           </div>
           <div class="home-carousel-shell">
-            <button type="button" class="home-carousel-edge-btn is-prev" data-carousel-target="homeTrendingGrid" data-carousel-dir="-1" aria-label="Previous trending choreos"><svg class="kc-icon kc-icon-lg" aria-hidden="true"><use href="#ic-chevron-left"/></svg></button>
-            <div id="homeTrendingGrid" class="home-carousel-track" tabindex="0" role="group" aria-label="Most popular today carousel"></div>
-            <button type="button" class="home-carousel-edge-btn is-next" data-carousel-target="homeTrendingGrid" data-carousel-dir="1" aria-label="Next trending choreos"><svg class="kc-icon kc-icon-lg" aria-hidden="true"><use href="#ic-chevron-right"/></svg></button>
+            <button type="button" class="home-carousel-edge-btn is-prev" data-carousel-target="homeTrendingGrid" data-carousel-dir="-1" aria-label="Previous trending choreos" disabled><svg class="kc-icon kc-icon-lg" aria-hidden="true"><use href="#ic-chevron-left"/></svg></button>
+            <div id="homeTrendingGrid" class="home-carousel-track" tabindex="0" role="group" aria-label="Most popular today carousel">
+              <div class="home-skeleton-card" aria-hidden="true"><div class="home-skeleton-thumb"></div><div class="home-skeleton-body"><div class="home-skeleton-line is-lg"></div><div class="home-skeleton-line is-sm"></div></div></div>
+              <div class="home-skeleton-card" aria-hidden="true"><div class="home-skeleton-thumb"></div><div class="home-skeleton-body"><div class="home-skeleton-line is-lg"></div><div class="home-skeleton-line is-sm"></div></div></div>
+              <div class="home-skeleton-card" aria-hidden="true"><div class="home-skeleton-thumb"></div><div class="home-skeleton-body"><div class="home-skeleton-line is-lg"></div><div class="home-skeleton-line is-sm"></div></div></div>
+              <div class="home-skeleton-card" aria-hidden="true"><div class="home-skeleton-thumb"></div><div class="home-skeleton-body"><div class="home-skeleton-line is-lg"></div><div class="home-skeleton-line is-sm"></div></div></div>
+            </div>
+            <button type="button" class="home-carousel-edge-btn is-next" data-carousel-target="homeTrendingGrid" data-carousel-dir="1" aria-label="Next trending choreos" disabled><svg class="kc-icon kc-icon-lg" aria-hidden="true"><use href="#ic-chevron-right"/></svg></button>
           </div>
         </section>
 
@@ -341,15 +343,15 @@
             </div>
             <div class="home-carousel-header-actions">
               <div class="home-carousel-steppers">
-                <button type="button" class="home-carousel-btn" data-carousel-target="homeArtistsGrid" data-carousel-dir="-1" aria-label="Scroll artists left"><svg class="kc-icon kc-icon-md" aria-hidden="true"><use href="#ic-chevron-left"/></svg></button>
-                <button type="button" class="home-carousel-btn" data-carousel-target="homeArtistsGrid" data-carousel-dir="1" aria-label="Scroll artists right"><svg class="kc-icon kc-icon-md" aria-hidden="true"><use href="#ic-chevron-right"/></svg></button>
+                <button type="button" class="home-carousel-btn" data-carousel-target="homeArtistsGrid" data-carousel-dir="-1" aria-label="Scroll artists left" disabled><svg class="kc-icon kc-icon-md" aria-hidden="true"><use href="#ic-chevron-left"/></svg></button>
+                <button type="button" class="home-carousel-btn" data-carousel-target="homeArtistsGrid" data-carousel-dir="1" aria-label="Scroll artists right" disabled><svg class="kc-icon kc-icon-md" aria-hidden="true"><use href="#ic-chevron-right"/></svg></button>
               </div>
             </div>
           </div>
           <div class="home-carousel-shell">
-            <button type="button" class="home-carousel-edge-btn is-prev" data-carousel-target="homeArtistsGrid" data-carousel-dir="-1" aria-label="Previous artists"><svg class="kc-icon kc-icon-lg" aria-hidden="true"><use href="#ic-chevron-left"/></svg></button>
+            <button type="button" class="home-carousel-edge-btn is-prev" data-carousel-target="homeArtistsGrid" data-carousel-dir="-1" aria-label="Previous artists" disabled><svg class="kc-icon kc-icon-lg" aria-hidden="true"><use href="#ic-chevron-left"/></svg></button>
             <div id="homeArtistsGrid" class="home-carousel-track is-people-grid" tabindex="0" role="group" aria-label="Artists carousel"></div>
-            <button type="button" class="home-carousel-edge-btn is-next" data-carousel-target="homeArtistsGrid" data-carousel-dir="1" aria-label="Next artists"><svg class="kc-icon kc-icon-lg" aria-hidden="true"><use href="#ic-chevron-right"/></svg></button>
+            <button type="button" class="home-carousel-edge-btn is-next" data-carousel-target="homeArtistsGrid" data-carousel-dir="1" aria-label="Next artists" disabled><svg class="kc-icon kc-icon-lg" aria-hidden="true"><use href="#ic-chevron-right"/></svg></button>
           </div>
         </section>
 
@@ -361,15 +363,15 @@
             </div>
             <div class="home-carousel-header-actions">
               <div class="home-carousel-steppers">
-                <button type="button" class="home-carousel-btn" data-carousel-target="homeChoreosGrid" data-carousel-dir="-1" aria-label="Scroll choreographers left"><svg class="kc-icon kc-icon-md" aria-hidden="true"><use href="#ic-chevron-left"/></svg></button>
-                <button type="button" class="home-carousel-btn" data-carousel-target="homeChoreosGrid" data-carousel-dir="1" aria-label="Scroll choreographers right"><svg class="kc-icon kc-icon-md" aria-hidden="true"><use href="#ic-chevron-right"/></svg></button>
+                <button type="button" class="home-carousel-btn" data-carousel-target="homeChoreosGrid" data-carousel-dir="-1" aria-label="Scroll choreographers left" disabled><svg class="kc-icon kc-icon-md" aria-hidden="true"><use href="#ic-chevron-left"/></svg></button>
+                <button type="button" class="home-carousel-btn" data-carousel-target="homeChoreosGrid" data-carousel-dir="1" aria-label="Scroll choreographers right" disabled><svg class="kc-icon kc-icon-md" aria-hidden="true"><use href="#ic-chevron-right"/></svg></button>
               </div>
             </div>
           </div>
           <div class="home-carousel-shell">
-            <button type="button" class="home-carousel-edge-btn is-prev" data-carousel-target="homeChoreosGrid" data-carousel-dir="-1" aria-label="Previous choreographers"><svg class="kc-icon kc-icon-lg" aria-hidden="true"><use href="#ic-chevron-left"/></svg></button>
+            <button type="button" class="home-carousel-edge-btn is-prev" data-carousel-target="homeChoreosGrid" data-carousel-dir="-1" aria-label="Previous choreographers" disabled><svg class="kc-icon kc-icon-lg" aria-hidden="true"><use href="#ic-chevron-left"/></svg></button>
             <div id="homeChoreosGrid" class="home-carousel-track is-people-grid" tabindex="0" role="group" aria-label="Choreographers carousel"></div>
-            <button type="button" class="home-carousel-edge-btn is-next" data-carousel-target="homeChoreosGrid" data-carousel-dir="1" aria-label="Next choreographers"><svg class="kc-icon kc-icon-lg" aria-hidden="true"><use href="#ic-chevron-right"/></svg></button>
+            <button type="button" class="home-carousel-edge-btn is-next" data-carousel-target="homeChoreosGrid" data-carousel-dir="1" aria-label="Next choreographers" disabled><svg class="kc-icon kc-icon-lg" aria-hidden="true"><use href="#ic-chevron-right"/></svg></button>
           </div>
         </section>
 
@@ -381,16 +383,16 @@
             </div>
             <div class="home-carousel-header-actions">
               <div class="home-carousel-steppers">
-                <button type="button" class="home-carousel-btn" data-carousel-target="homeRecentGrid" data-carousel-dir="-1" aria-label="Scroll recent choreos left"><svg class="kc-icon kc-icon-md" aria-hidden="true"><use href="#ic-chevron-left"/></svg></button>
-                <button type="button" class="home-carousel-btn" data-carousel-target="homeRecentGrid" data-carousel-dir="1" aria-label="Scroll recent choreos right"><svg class="kc-icon kc-icon-md" aria-hidden="true"><use href="#ic-chevron-right"/></svg></button>
+                <button type="button" class="home-carousel-btn" data-carousel-target="homeRecentGrid" data-carousel-dir="-1" aria-label="Scroll recent choreos left" disabled><svg class="kc-icon kc-icon-md" aria-hidden="true"><use href="#ic-chevron-left"/></svg></button>
+                <button type="button" class="home-carousel-btn" data-carousel-target="homeRecentGrid" data-carousel-dir="1" aria-label="Scroll recent choreos right" disabled><svg class="kc-icon kc-icon-md" aria-hidden="true"><use href="#ic-chevron-right"/></svg></button>
               </div>
               <button type="button" class="home-see-all-btn" data-jump-tab="latest">View All Newest →</button>
             </div>
           </div>
           <div class="home-carousel-shell">
-            <button type="button" class="home-carousel-edge-btn is-prev" data-carousel-target="homeRecentGrid" data-carousel-dir="-1" aria-label="Previous recent choreos"><svg class="kc-icon kc-icon-lg" aria-hidden="true"><use href="#ic-chevron-left"/></svg></button>
+            <button type="button" class="home-carousel-edge-btn is-prev" data-carousel-target="homeRecentGrid" data-carousel-dir="-1" aria-label="Previous recent choreos" disabled><svg class="kc-icon kc-icon-lg" aria-hidden="true"><use href="#ic-chevron-left"/></svg></button>
             <div id="homeRecentGrid" class="home-carousel-track" tabindex="0" role="group" aria-label="Recent choreographies carousel"></div>
-            <button type="button" class="home-carousel-edge-btn is-next" data-carousel-target="homeRecentGrid" data-carousel-dir="1" aria-label="Next recent choreos"><svg class="kc-icon kc-icon-lg" aria-hidden="true"><use href="#ic-chevron-right"/></svg></button>
+            <button type="button" class="home-carousel-edge-btn is-next" data-carousel-target="homeRecentGrid" data-carousel-dir="1" aria-label="Next recent choreos" disabled><svg class="kc-icon kc-icon-lg" aria-hidden="true"><use href="#ic-chevron-right"/></svg></button>
           </div>
         </section>
 
@@ -401,16 +403,16 @@
             </div>
             <div class="home-carousel-header-actions">
               <div class="home-carousel-steppers">
-                <button type="button" class="home-carousel-btn" data-carousel-target="homeAllTimeGrid" data-carousel-dir="-1" aria-label="Scroll most viewed choreos left"><svg class="kc-icon kc-icon-md" aria-hidden="true"><use href="#ic-chevron-left"/></svg></button>
-                <button type="button" class="home-carousel-btn" data-carousel-target="homeAllTimeGrid" data-carousel-dir="1" aria-label="Scroll most viewed choreos right"><svg class="kc-icon kc-icon-md" aria-hidden="true"><use href="#ic-chevron-right"/></svg></button>
+                <button type="button" class="home-carousel-btn" data-carousel-target="homeAllTimeGrid" data-carousel-dir="-1" aria-label="Scroll most viewed choreos left" disabled><svg class="kc-icon kc-icon-md" aria-hidden="true"><use href="#ic-chevron-left"/></svg></button>
+                <button type="button" class="home-carousel-btn" data-carousel-target="homeAllTimeGrid" data-carousel-dir="1" aria-label="Scroll most viewed choreos right" disabled><svg class="kc-icon kc-icon-md" aria-hidden="true"><use href="#ic-chevron-right"/></svg></button>
               </div>
               <button type="button" class="home-see-all-btn" data-jump-tab="alltime">View All Most Viewed →</button>
             </div>
           </div>
           <div class="home-carousel-shell">
-            <button type="button" class="home-carousel-edge-btn is-prev" data-carousel-target="homeAllTimeGrid" data-carousel-dir="-1" aria-label="Previous most viewed choreos"><svg class="kc-icon kc-icon-lg" aria-hidden="true"><use href="#ic-chevron-left"/></svg></button>
+            <button type="button" class="home-carousel-edge-btn is-prev" data-carousel-target="homeAllTimeGrid" data-carousel-dir="-1" aria-label="Previous most viewed choreos" disabled><svg class="kc-icon kc-icon-lg" aria-hidden="true"><use href="#ic-chevron-left"/></svg></button>
             <div id="homeAllTimeGrid" class="home-carousel-track" tabindex="0" role="group" aria-label="Most viewed carousel"></div>
-            <button type="button" class="home-carousel-edge-btn is-next" data-carousel-target="homeAllTimeGrid" data-carousel-dir="1" aria-label="Next most viewed choreos"><svg class="kc-icon kc-icon-lg" aria-hidden="true"><use href="#ic-chevron-right"/></svg></button>
+            <button type="button" class="home-carousel-edge-btn is-next" data-carousel-target="homeAllTimeGrid" data-carousel-dir="1" aria-label="Next most viewed choreos" disabled><svg class="kc-icon kc-icon-lg" aria-hidden="true"><use href="#ic-chevron-right"/></svg></button>
           </div>
         </section>
       </div>

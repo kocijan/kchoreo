@@ -221,14 +221,11 @@ const navFavCount = document.getElementById('navFavCount');
 const navStudioBtn = document.getElementById('navStudioBtn');
 const homeView = document.getElementById('homeView');
 const studioView = document.getElementById('studioView');
-const homeStatChoreos = document.getElementById('homeStatChoreos');
-const homeStatArtists = document.getElementById('homeStatArtists');
 const homeSearchWrap = document.getElementById('homeSearchWrap');
 const homeSearchInput = document.getElementById('homeSearchInput');
 const homeSearchClear = document.getElementById('homeSearchClear');
 const homeSearchAutocomplete = document.getElementById('homeSearchAutocomplete');
 const homeFilterTabs = document.querySelectorAll('.home-filter-tab');
-const homeFavTabCount = document.getElementById('homeFavTabCount');
 const homeActiveArtistBar = document.getElementById('homeActiveArtistBar');
 const homeDiscoverContent = document.getElementById('homeDiscoverContent');
 const homeTrendingGrid = document.getElementById('homeTrendingGrid');
@@ -1297,18 +1294,11 @@ async function loadCatalog() {
     }
 
     const allSongsArr = Object.values(catalogSongs);
-    const homeSongsArr = allSongsArr.filter((s) => !s.is_nonstandard_video);
-    const homeArtistIds = new Set(homeSongsArr.map((s) => s.artist_id));
     if (!catalogArtists.some((a) => a.id === selectedArtistId) && catalogArtists.length > 0) {
       selectedArtistId = catalogArtists[0].id;
     }
     if (pickerCatalogStats) {
       pickerCatalogStats.textContent = `${catalogArtists.length} Artists • ${allSongsArr.length} Choreos`;
-    }
-    if (homeStatChoreos) homeStatChoreos.textContent = homeSongsArr.length.toLocaleString();
-    if (homeStatArtists) homeStatArtists.textContent = homeArtistIds.size.toLocaleString();
-    if (homeSearchInput) {
-      homeSearchInput.placeholder = `Search ${homeSongsArr.length.toLocaleString()} choreos, ${homeArtistIds.size.toLocaleString()} artists, acronyms (tw tif, skz god), or choreographers...`;
     }
 
     // Populate legacy select element options for fallback
@@ -2535,6 +2525,30 @@ function renderHomeTrendingGrid(trendingPool) {
   });
 }
 
+// BLACKPINK — How You Like That Dance Performance Video is by far YouTube's most-viewed K-pop choreo ever
+const PINNED_MOST_VIEWED_IDS = ['blackpink-how-you-like-that'];
+
+function getMostViewedPinIndex(song) {
+  if (!song || !song.id) return 999999;
+  const idx = PINNED_MOST_VIEWED_IDS.indexOf(song.id);
+  return idx === -1 ? 999999 : idx;
+}
+
+function isMostViewedSong(song) {
+  return Boolean(
+    song &&
+    (getMostViewedPinIndex(song) < 999999 || (song.dance_practice_views || 0) > 0 || song.dance_practice_rank)
+  );
+}
+
+function compareMostViewedSongs(a, b) {
+  return (
+    getMostViewedPinIndex(a) - getMostViewedPinIndex(b) ||
+    (b.dance_practice_views || 0) - (a.dance_practice_views || 0) ||
+    (a.dance_practice_rank || 999999) - (b.dance_practice_rank || 999999)
+  );
+}
+
 function getHomepageSongs() {
   return Object.values(catalogSongs).filter((s) => !s.is_nonstandard_video);
 }
@@ -2617,8 +2631,8 @@ function renderHomeView() {
     if (homeAllTimeGrid) {
       homeAllTimeGrid.innerHTML = '';
       const allTimeSongs = [...allSongs]
-        .filter((s) => (s.dance_practice_views || 0) > 0)
-        .sort((a, b) => (b.dance_practice_views || 0) - (a.dance_practice_views || 0))
+        .filter((s) => isMostViewedSong(s))
+        .sort(compareMostViewedSongs)
         .slice(0, 16);
       allTimeSongs.forEach((s) => homeAllTimeGrid.appendChild(createHomeSongCard(s)));
     }
@@ -2694,7 +2708,7 @@ function renderHomeView() {
   if (homeActiveTab === 'trending') {
     list = list.filter((s) => (s.dance_practice_recent_daily_views || 0) > 0);
   } else if (homeActiveTab === 'alltime') {
-    list = list.filter((s) => (s.dance_practice_views || 0) > 0 || s.dance_practice_rank);
+    list = list.filter((s) => isMostViewedSong(s));
   }
 
   if (homeSearchQuery) {
@@ -2714,10 +2728,7 @@ function renderHomeView() {
       (b.dance_practice_views || 0) - (a.dance_practice_views || 0)
     );
   } else if (homeSortBy === 'alltime') {
-    list.sort((a, b) =>
-      (b.dance_practice_views || 0) - (a.dance_practice_views || 0) ||
-      (a.dance_practice_rank || 999999) - (b.dance_practice_rank || 999999)
-    );
+    list.sort(compareMostViewedSongs);
   } else if (homeSortBy === 'year') {
     list.sort((a, b) =>
       getSongReleaseDateKey(b).localeCompare(getSongReleaseDateKey(a)) ||
@@ -4362,8 +4373,6 @@ function renderHomeAutocomplete() {
     topSongs.forEach((song) => {
       const thumbChain = getYoutubeThumbChain(song, 'picker');
       const thumbUrl = thumbChain[0] || '';
-      const titleAcr = new Set(buildAcronymsForNormalized(normalizeSearchText(song.title || '')));
-      const isAcronymHit = qTokens.some((t) => titleAcr.has(t) && !normalizeSearchText(song.title || '').includes(t));
       const dateStr = formatSongReleaseDate(song);
 
       const btn = document.createElement('button');
@@ -4377,7 +4386,7 @@ function renderHomeAutocomplete() {
           <span class="ac-title">${escapeHtml(song.title)}</span>
           <span class="ac-sub">${escapeHtml(song.artist)}${song.artist_korean ? ` · ${escapeHtml(song.artist_korean)}` : ''}${dateStr ? ` · ${escapeHtml(dateStr)}` : ''}</span>
         </div>
-        ${isAcronymHit ? '<span class="ac-badge is-acronym">ACRONYM</span>' : (song.bpm ? `<span class="ac-badge">${Math.round(song.bpm)} BPM</span>` : '')}
+        ${song.bpm ? `<span class="ac-badge">${Math.round(song.bpm)} BPM</span>` : ''}
       `;
       applyThumbFallbackHandlers(btn.querySelector('.ac-thumb'), thumbChain);
       const onSelect = () => openSongInStudio(song.id);
@@ -5345,10 +5354,6 @@ function updateFavoriteBadges() {
   if (navFavCount) {
     navFavCount.textContent = String(count);
     navFavCount.classList.toggle('hidden', count === 0);
-  }
-  if (homeFavTabCount) {
-    homeFavTabCount.textContent = String(count);
-    homeFavTabCount.classList.toggle('hidden', count === 0);
   }
 
   // Sync star icons across all visible homepage & picker cards immediately
